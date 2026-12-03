@@ -1,0 +1,19 @@
+{% extends "portal/base.html" %}
+{% block title %}Students{% endblock %}
+{% block section %}Students{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">STUDENT DIRECTORY</p><h1>Students</h1><p class="subheading">Search, review and manage student records.</p></div>
+  <a class="button button-primary" href="{% url 'student-new' %}"><span>＋</span> Register student</a>
+</div>
+<section class="panel table-panel">
+  <div class="toolbar student-toolbar">
+    <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="student-search" type="search" placeholder="Search name or roll number…" aria-label="Search students"></div>
+    <label class="sr-only" for="department-filter">Filter by department</label><select id="department-filter" class="filter-select"><option value="">All departments</option></select>
+    <label class="sr-only" for="status-filter">Filter by status</label><select id="status-filter" class="filter-select"><option value="">All statuses</option><option>Active</option><option>Inactive</option><option>Graduated</option></select>
+    <span id="student-total" class="result-count"></span>
+  </div>
+  <div class="table-scroll"><table class="student-table"><thead><tr><th>STUDENT</th><th>ROLL NO.</th><th>DEPARTMENT</th><th>COURSE</th><th>PHONE</th><th>RESULT</th><th>ADMITTED</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="student-rows"><tr><td colspan="9" class="loading-line">Loading students…</td></tr></tbody></table></div>
+  <div id="student-empty" class="empty-state" hidden><span class="empty-icon">♙</span><strong>No students found</strong><p>Adjust your filters or register a student.</p></div>
+</section>
+{% endblock %}

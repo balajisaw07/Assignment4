@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "Student & Department Management API",
+    "description": "Smoke-test the local DRF API. Run requests in order; IDs are saved automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "department_id", "value": "" },
+    { "key": "student_id", "value": "" },
+    { "key": "run_code", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Dashboard summary",
+      "request": { "method": "GET", "url": "{{base_url}}/dashboard/summary/" }
+    },
+    {
+      "name": "Create department",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.variables.set('run_code', Date.now().toString().slice(-6));"]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Department created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('department_id', pm.response.json().id);"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"department_name\":\"Postman {{run_code}}\",\"department_code\":\"PM{{run_code}}\",\"description\":\"API collection test\",\"hod_name\":\"Test Administrator\",\"email\":\"hod{{run_code}}@example.org\",\"contact_number\":\"0123456789\",\"established_date\":\"2020-01-01\",\"is_active\":true}"
+        },
+        "url": "{{base_url}}/departments/"
+      }
+    },
+    {
+      "name": "List departments",
+      "request": { "method": "GET", "url": "{{base_url}}/departments/?search=PM" }
+    },
+    {
+      "name": "Create student",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Student created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('student_id', pm.response.json().id);"]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"roll_number\":\"PM-STU-{{run_code}}\",\"first_name\":\"Alex\",\"last_name\":\"Morgan\",\"email\":\"student{{run_code}}@example.org\",\"phone_number\":\"0987654321\",\"date_of_birth\":\"2000-01-10\",\"gender\":\"Other\",\"address\":\"1 Example Road\",\"admission_date\":\"2025-01-15\",\"course_name\":\"Computer Science\",\"percentage\":\"87.50\",\"student_status\":\"Active\",\"department\":\"{{department_id}}\"}"
+        },
+        "url": "{{base_url}}/students/"
+      }
+    },
+    {
+      "name": "Search students",
+      "request": { "method": "GET", "url": "{{base_url}}/students/?search=PM-STU-{{run_code}}&status=Active" }
+    },
+    {
+      "name": "Partially update student (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"student_status\":\"Inactive\"}" },
+        "url": "{{base_url}}/students/{{student_id}}/"
+      }
+    },
+    {
+      "name": "Prevent department deletion while linked",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('Linked department is protected', () => pm.response.to.have.status(400));"]
+          }
+        }
+      ],
+      "request": { "method": "DELETE", "url": "{{base_url}}/departments/{{department_id}}/" }
+    },
+    {
+      "name": "Delete student",
+      "request": { "method": "DELETE", "url": "{{base_url}}/students/{{student_id}}/" }
+    },
+    {
+      "name": "Delete department",
+      "request": { "method": "DELETE", "url": "{{base_url}}/departments/{{department_id}}/" }
+    }
+  ]
+}

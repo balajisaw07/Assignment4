@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}
+{% block title %}Departments{% endblock %}
+{% block section %}Departments{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">CAMPUS DIRECTORY</p><h1>Departments</h1><p class="subheading">Manage departments, contacts and enrollment.</p></div>
+  <a class="button button-primary" href="{% url 'department-new' %}"><span>＋</span> Add department</a>
+</div>
+<section class="panel table-panel">
+  <div class="toolbar"><div class="search-wrap"><span aria-hidden="true">⌕</span><input id="department-search" type="search" placeholder="Search name or department code…" aria-label="Search departments"></div><span id="department-total" class="result-count"></span></div>
+  <div class="table-scroll"><table><thead><tr><th>DEPARTMENT</th><th>HEAD OF DEPARTMENT</th><th>CONTACT</th><th>STUDENTS</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="department-rows"><tr><td colspan="6" class="loading-line">Loading departments…</td></tr></tbody></table></div>
+  <div id="department-empty" class="empty-state" hidden><span class="empty-icon">▤</span><strong>No departments found</strong><p>Try a different search or add your first department.</p></div>
+</section>
+{% endblock %}

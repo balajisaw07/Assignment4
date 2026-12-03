@@ -1,0 +1,7 @@
+{% extends "portal/base.html" %}
+{% block title %}{% if record_type == "student" %}Student profile{% else %}Department details{% endif %}{% endblock %}
+{% block section %}{% if record_type == "student" %}Students{% else %}Departments{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading compact-heading"><div><p class="eyebrow">{% if record_type == "student" %}STUDENT PROFILE{% else %}DEPARTMENT PROFILE{% endif %}</p><h1 id="detail-title">Loading record…</h1><p class="subheading" id="detail-subtitle">Record information from the administration API.</p></div><a id="detail-back" class="button button-quiet" href="{% if record_type == 'student' %}{% url 'students' %}{% else %}{% url 'departments' %}{% endif %}">← Back to directory</a></div>
+<section class="panel detail-panel"><div id="detail-content" class="detail-grid"><div class="loading-line">Loading record…</div></div><div class="form-actions detail-actions"><a id="detail-edit" class="button button-primary" href="#">Edit record</a><button id="detail-delete" class="button button-danger" type="button">Delete</button></div></section>
+{% endblock %}

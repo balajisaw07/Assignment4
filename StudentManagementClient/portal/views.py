@@ -1,0 +1,45 @@
+from django.shortcuts import render
+
+
+def dashboard(request):
+    return render(request, "portal/dashboard.html", {"page": "dashboard"})
+
+
+def departments(request):
+    return render(request, "portal/departments.html", {"page": "departments"})
+
+
+def department_form(request, record_id=None):
+    return render(
+        request,
+        "portal/department_form.html",
+        {"page": "department-form", "record_id": record_id},
+    )
+
+
+def department_detail(request, record_id):
+    return render(
+        request,
+        "portal/detail.html",
+        {"page": "department-detail", "record_id": record_id, "record_type": "department"},
+    )
+
+
+def students(request):
+    return render(request, "portal/students.html", {"page": "students"})
+
+
+def student_form(request, record_id=None):
+    return render(
+        request,
+        "portal/student_form.html",
+        {"page": "student-form", "record_id": record_id},
+    )
+
+
+def student_detail(request, record_id):
+    return render(
+        request,
+        "portal/detail.html",
+        {"page": "student-detail", "record_id": record_id, "record_type": "student"},
+    )

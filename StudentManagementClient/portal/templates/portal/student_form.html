@@ -1,0 +1,28 @@
+{% extends "portal/base.html" %}
+{% block title %}{% if record_id %}Edit student{% else %}Register student{% endif %}{% endblock %}
+{% block section %}Students{% endblock %}
+{% block content %}
+<div class="page-heading compact-heading"><div><p class="eyebrow">STUDENT DIRECTORY</p><h1 id="form-title">{% if record_id %}Edit student{% else %}Register student{% endif %}</h1><p class="subheading">Complete the student profile and enrollment details.</p></div><a class="button button-quiet" href="{% url 'students' %}">← Back to students</a></div>
+<form id="student-form" class="panel form-panel" novalidate>
+  <div class="form-section-title"><span class="section-number">01</span><div><h2>Personal information</h2><p>Student identity and contact details.</p></div></div>
+  <div class="form-grid">
+    <div class="field"><label for="roll_number">Roll number <span>*</span></label><input id="roll_number" name="roll_number" maxlength="20" required placeholder="e.g. STU-2026-001"><small class="field-error" data-error="roll_number"></small></div>
+    <div class="field"><label for="email">Email address <span>*</span></label><input id="email" name="email" type="email" required placeholder="student@email.com"><small class="field-error" data-error="email"></small></div>
+    <div class="field"><label for="first_name">First name <span>*</span></label><input id="first_name" name="first_name" maxlength="50" required><small class="field-error" data-error="first_name"></small></div>
+    <div class="field"><label for="last_name">Last name <span>*</span></label><input id="last_name" name="last_name" maxlength="50" required><small class="field-error" data-error="last_name"></small></div>
+    <div class="field"><label for="phone_number">Phone number <span>*</span></label><input id="phone_number" name="phone_number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit phone number"><small class="field-error" data-error="phone_number"></small></div>
+    <div class="field"><label for="date_of_birth">Date of birth <span>*</span></label><input id="date_of_birth" name="date_of_birth" type="date" required><small class="field-error" data-error="date_of_birth"></small></div>
+    <div class="field"><label for="gender">Gender <span>*</span></label><select id="gender" name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option></select><small class="field-error" data-error="gender"></small></div>
+    <div class="field field-wide"><label for="address">Address <span>*</span></label><textarea id="address" name="address" rows="2" required placeholder="Street address"></textarea><small class="field-error" data-error="address"></small></div>
+  </div>
+  <div class="form-section-title section-spaced"><span class="section-number">02</span><div><h2>Enrollment details</h2><p>Academic placement and current standing.</p></div></div>
+  <div class="form-grid">
+    <div class="field"><label for="department">Department <span>*</span></label><select id="department" name="department" required><option value="">Loading active departments…</option></select><small class="field-hint" id="department-hint"></small><small class="field-error" data-error="department"></small></div>
+    <div class="field"><label for="course_name">Course name <span>*</span></label><input id="course_name" name="course_name" maxlength="100" required placeholder="e.g. BSc Computer Science"><small class="field-error" data-error="course_name"></small></div>
+    <div class="field"><label for="admission_date">Admission date <span>*</span></label><input id="admission_date" name="admission_date" type="date" required><small class="field-error" data-error="admission_date"></small></div>
+    <div class="field"><label for="percentage">Percentage <span>*</span></label><input id="percentage" name="percentage" type="number" min="0" max="100" step="0.01" required placeholder="0–100"><small class="field-error" data-error="percentage"></small></div>
+    <div class="field"><label for="student_status">Student status <span>*</span></label><select id="student_status" name="student_status" required><option>Active</option><option>Inactive</option><option>Graduated</option></select><small class="field-error" data-error="student_status"></small></div>
+  </div>
+  <div class="form-actions"><a class="button button-quiet" href="{% url 'students' %}">Cancel</a><button class="button button-primary" type="submit"><span>✓</span> Save student</button></div>
+</form>
+{% endblock %}
