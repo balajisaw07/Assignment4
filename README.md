@@ -92,7 +92,7 @@ Run the page server:
 python manage.py runserver 127.0.0.1:8001
 ```
 
-Open **http://127.0.0.1:8001/**. Use the sidebar to access the dashboard, department management, and student management. The Django client calls the API at `http://127.0.0.1:8000/api` from the server; set `API_BASE_URL` in the environment if the API runs elsewhere. No CORS configuration is needed for these server-to-server calls.
+Open **http://127.0.0.1:8001/**. Use the sidebar to access the dashboard, department management, and student management. The Django client calls the API at `http://127.0.0.1:8000/api` from the server; set `API_BASE_URL` in the environment if the API runs elsewhere. The backend also allows the `CLIENT_ORIGIN` configured in its `.env` for API access from that local origin.
 
 ## Features
 
@@ -102,6 +102,19 @@ Open **http://127.0.0.1:8001/**. Use the sidebar to access the dashboard, depart
 - API-powered dashboard totals and department-wise student counts.
 - Responsive client layouts, field-level API errors, empty states, and success/failure messages. All form submissions and searches use standard HTML requests; no browser JavaScript is used.
 - Postman collection at [`StudentManagementProject/postman_collection.json`](StudentManagementProject/postman_collection.json).
+- UI screenshots are included below and in [`screenshots/`](screenshots/).
+
+## Screenshots
+
+Captured from the running client with the current database records:
+
+| Screen | Screenshot |
+|---|---|
+| Dashboard | [screenshots/dashboard.png](screenshots/dashboard.png) |
+| Department list | [screenshots/departments.png](screenshots/departments.png) |
+| Student list | [screenshots/students.png](screenshots/students.png) |
+| Add department form | [screenshots/add-department.png](screenshots/add-department.png) |
+| Register student form | [screenshots/register-student.png](screenshots/register-student.png) |
 
 ## Useful API routes
 
