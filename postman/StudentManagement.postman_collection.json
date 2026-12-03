@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "Student & Department Management API",
+    "description": "Run the requests in order to exercise CRUD, search, filters, validation, active-department rules, and protected deletion.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "department_id", "value": "" },
+    { "key": "inactive_department_id", "value": "" },
+    { "key": "student_id", "value": "" },
+    { "key": "run_code", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Dashboard summary",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Summary is loaded', () => pm.response.to.have.status(200));", "pm.test('Summary contains dynamic totals', () => pm.expect(pm.response.json()).to.have.property('total_students'));"] } }],
+      "request": { "method": "GET", "url": "{{base_url}}/dashboard/summary/" }
+    },
+    {
+      "name": "Create active department",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('run_code', Date.now().toString().slice(-6));"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Department created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('department_id', pm.response.json().id);"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"department_name\":\"Postman {{run_code}}\",\"department_code\":\"PM{{run_code}}\",\"description\":\"API collection test\",\"hod_name\":\"Test Administrator\",\"email\":\"hod{{run_code}}@example.org\",\"contact_number\":\"0123456789\",\"established_date\":\"2020-01-01\",\"is_active\":true}" },
+        "url": "{{base_url}}/departments/"
+      }
+    },
+    {
+      "name": "Reject duplicate department code",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Duplicate code is rejected with a field error', () => { pm.response.to.have.status(400); pm.expect(pm.response.json()).to.have.property('department_code'); });"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"department_name\":\"Duplicate {{run_code}}\",\"department_code\":\"PM{{run_code}}\",\"description\":\"Duplicate test\",\"hod_name\":\"Test Administrator\",\"email\":\"dupe{{run_code}}@example.org\",\"contact_number\":\"0123456789\",\"established_date\":\"2020-01-01\",\"is_active\":true}" },
+        "url": "{{base_url}}/departments/"
+      }
+    },
+    {
+      "name": "List active departments",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Active filter returns 200', () => pm.response.to.have.status(200));", "pm.test('All returned departments are active', () => pm.response.json().forEach((department) => pm.expect(department.is_active).to.eql(true)));"] } }],
+      "request": { "method": "GET", "url": "{{base_url}}/departments/?is_active=true&search=PM{{run_code}}" }
+    },
+    {
+      "name": "Create inactive department",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Inactive department created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('inactive_department_id', pm.response.json().id);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"department_name\":\"Inactive Test {{run_code}}\",\"department_code\":\"IN{{run_code}}\",\"description\":\"Inactive department validation test\",\"hod_name\":\"Test Administrator\",\"email\":\"inactive{{run_code}}@example.org\",\"contact_number\":\"0123456789\",\"established_date\":\"2020-01-01\",\"is_active\":false}" },
+        "url": "{{base_url}}/departments/"
+      }
+    },
+    {
+      "name": "Reject student in inactive department",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Inactive department is rejected with a field error', () => { pm.response.to.have.status(400); pm.expect(pm.response.json()).to.have.property('department'); });"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"roll_number\":\"PM-INVALID-{{run_code}}\",\"first_name\":\"Alex\",\"last_name\":\"Morgan\",\"email\":\"invalid{{run_code}}@example.org\",\"phone_number\":\"0987654321\",\"date_of_birth\":\"2000-01-10\",\"gender\":\"Other\",\"address\":\"1 Example Road\",\"admission_date\":\"2025-01-15\",\"course_name\":\"Computer Science\",\"percentage\":\"87.50\",\"student_status\":\"Active\",\"department\":\"{{inactive_department_id}}\"}" },
+        "url": "{{base_url}}/students/"
+      }
+    },
+    {
+      "name": "Create student",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Student created', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('student_id', pm.response.json().id);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"roll_number\":\"PM-STU-{{run_code}}\",\"first_name\":\"Alex\",\"last_name\":\"Morgan\",\"email\":\"student{{run_code}}@example.org\",\"phone_number\":\"0987654321\",\"date_of_birth\":\"2000-01-10\",\"gender\":\"Other\",\"address\":\"1 Example Road\",\"admission_date\":\"2025-01-15\",\"course_name\":\"Computer Science\",\"percentage\":\"87.50\",\"student_status\":\"Active\",\"department\":\"{{department_id}}\"}" },
+        "url": "{{base_url}}/students/"
+      }
+    },
+    {
+      "name": "Search and filter students",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Search and filters return 200', () => pm.response.to.have.status(200));", "pm.test('Expected student is returned', () => pm.expect(pm.response.json().some((student) => String(student.id) === pm.collectionVariables.get('student_id'))).to.eql(true));"] } }],
+      "request": { "method": "GET", "url": "{{base_url}}/students/?search=PM-STU-{{run_code}}&department={{department_id}}&status=Active" }
+    },
+    {
+      "name": "Retrieve student",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Student detail returns 200', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "GET", "url": "{{base_url}}/students/{{student_id}}/" }
+    },
+    {
+      "name": "Update student (PUT)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Student updated', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"roll_number\":\"PM-STU-{{run_code}}\",\"first_name\":\"Alex\",\"last_name\":\"Morgan\",\"email\":\"student{{run_code}}@example.org\",\"phone_number\":\"0987654321\",\"date_of_birth\":\"2000-01-10\",\"gender\":\"Other\",\"address\":\"1 Example Road\",\"admission_date\":\"2025-01-15\",\"course_name\":\"Computer Science\",\"percentage\":\"88.00\",\"student_status\":\"Active\",\"department\":\"{{department_id}}\"}" },
+        "url": "{{base_url}}/students/{{student_id}}/"
+      }
+    },
+    {
+      "name": "Partially update student (PATCH)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Student partially updated', () => pm.response.to.have.status(200));", "pm.test('Student status changed', () => pm.expect(pm.response.json().student_status).to.eql('Inactive'));"] } }],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"student_status\":\"Inactive\"}" },
+        "url": "{{base_url}}/students/{{student_id}}/"
+      }
+    },
+    {
+      "name": "List department students",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Department student list returns 200', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "GET", "url": "{{base_url}}/departments/{{department_id}}/students/" }
+    },
+    {
+      "name": "Prevent deleting a department with students",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Linked department is protected', () => pm.response.to.have.status(400));"] } }],
+      "request": { "method": "DELETE", "url": "{{base_url}}/departments/{{department_id}}/" }
+    },
+    {
+      "name": "Delete student",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Student deleted', () => pm.response.to.have.status(204));"] } }],
+      "request": { "method": "DELETE", "url": "{{base_url}}/students/{{student_id}}/" }
+    },
+    {
+      "name": "Delete active department",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Active department deleted', () => pm.response.to.have.status(204));"] } }],
+      "request": { "method": "DELETE", "url": "{{base_url}}/departments/{{department_id}}/" }
+    },
+    {
+      "name": "Delete inactive department",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Inactive department deleted', () => pm.response.to.have.status(204));"] } }],
+      "request": { "method": "DELETE", "url": "{{base_url}}/departments/{{inactive_department_id}}/" }
+    }
+  ]
+}

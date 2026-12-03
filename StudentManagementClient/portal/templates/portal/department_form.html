@@ -1,25 +1,25 @@
 {% extends "portal/base.html" %}
-{% block title %}{% if editing %}Edit department{% else %}Add department{% endif %}{% endblock %}
+{% block title %}{% if record_id %}Edit department{% else %}Add department{% endif %}{% endblock %}
 {% block section %}Departments{% endblock %}
 {% block content %}
-<div class="page-heading compact-heading"><div><p class="eyebrow">CAMPUS DIRECTORY</p><h1>{% if editing %}Edit department{% else %}Add department{% endif %}</h1><p class="subheading">Enter the department details below.</p></div><a class="button button-quiet" href="{% url 'departments' %}">← Back to departments</a></div>
-<form class="panel form-panel" method="post">
+<div class="page-heading compact-heading"><div><p class="eyebrow">CAMPUS DIRECTORY</p><h1>{% if record_id %}Edit department{% else %}Add department{% endif %}</h1><p class="subheading">Enter the department details below.</p></div><a class="button button-quiet" href="{% url 'departments' %}">← Back to departments</a></div>
+<form class="panel form-panel" id="department-form" method="post" data-record-id="{{ record_id|default:'' }}">
   {% csrf_token %}
-  {% if global_error %}<div class="notice notice-error" role="alert">{{ global_error }}</div>{% endif %}
+  <div class="notice notice-error" id="form-error" role="alert" hidden></div>
   <div class="form-section-title"><span class="section-number">01</span><div><h2>Department information</h2><p>Basic details used across student records.</p></div></div>
   <div class="form-grid">
-    <div class="field"><label for="department_name">Department name <span>*</span></label><input id="department_name" name="department_name" maxlength="100" required value="{{ form.department_name|default:'' }}" placeholder="e.g. Computer Science"><small class="field-error">{{ errors.department_name }}</small></div>
-    <div class="field"><label for="department_code">Department code <span>*</span></label><input id="department_code" name="department_code" maxlength="10" required value="{{ form.department_code|default:'' }}" placeholder="e.g. CSE"><small class="field-error">{{ errors.department_code }}</small></div>
-    <div class="field field-wide"><label for="description">Description</label><textarea id="description" name="description" rows="3" placeholder="A short overview of this department">{{ form.description|default:'' }}</textarea><small class="field-error">{{ errors.description }}</small></div>
+    <div class="field"><label for="department_name">Department name <span>*</span></label><input id="department_name" name="department_name" maxlength="100" required placeholder="e.g. Computer Science"><small class="field-error" data-error-for="department_name"></small></div>
+    <div class="field"><label for="department_code">Department code <span>*</span></label><input id="department_code" name="department_code" maxlength="10" required placeholder="e.g. CSE"><small class="field-error" data-error-for="department_code"></small></div>
+    <div class="field field-wide"><label for="description">Description</label><textarea id="description" name="description" rows="3" placeholder="A short overview of this department"></textarea><small class="field-error" data-error-for="description"></small></div>
   </div>
   <div class="form-section-title section-spaced"><span class="section-number">02</span><div><h2>Department contact</h2><p>Keep contact information up to date.</p></div></div>
   <div class="form-grid">
-    <div class="field"><label for="hod_name">Head of department <span>*</span></label><input id="hod_name" name="hod_name" maxlength="100" required value="{{ form.hod_name|default:'' }}" placeholder="Full name"><small class="field-error">{{ errors.hod_name }}</small></div>
-    <div class="field"><label for="email">Email address <span>*</span></label><input id="email" name="email" type="email" required value="{{ form.email|default:'' }}" placeholder="name@university.edu"><small class="field-error">{{ errors.email }}</small></div>
-    <div class="field"><label for="contact_number">Contact number <span>*</span></label><input id="contact_number" name="contact_number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required value="{{ form.contact_number|default:'' }}" placeholder="10 digit phone number"><small class="field-error">{{ errors.contact_number }}</small></div>
-    <div class="field"><label for="established_date">Established date <span>*</span></label><input id="established_date" name="established_date" type="date" required value="{{ form.established_date|default:'' }}"><small class="field-error">{{ errors.established_date }}</small></div>
+    <div class="field"><label for="hod_name">Head of department <span>*</span></label><input id="hod_name" name="hod_name" maxlength="100" required placeholder="Full name"><small class="field-error" data-error-for="hod_name"></small></div>
+    <div class="field"><label for="email">Email address <span>*</span></label><input id="email" name="email" type="email" required placeholder="name@university.edu"><small class="field-error" data-error-for="email"></small></div>
+    <div class="field"><label for="contact_number">Contact number <span>*</span></label><input id="contact_number" name="contact_number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10 digit phone number"><small class="field-error" data-error-for="contact_number"></small></div>
+    <div class="field"><label for="established_date">Established date <span>*</span></label><input id="established_date" name="established_date" type="date" required><small class="field-error" data-error-for="established_date"></small></div>
   </div>
-  <label class="toggle-row"><input name="is_active" type="checkbox"{% if form.is_active or not editing and request.method == "GET" %} checked{% endif %}><span class="toggle-ui"></span><span><strong>Active department</strong><small>Available for new admissions and transfers</small></span></label>
+  <label class="toggle-row"><input name="is_active" type="checkbox" checked><span class="toggle-ui"></span><span><strong>Active department</strong><small>Available for new admissions and transfers</small></span></label>
   <div class="form-actions"><a class="button button-quiet" href="{% url 'departments' %}">Cancel</a><button class="button button-primary" type="submit"><span>✓</span> Save department</button></div>
 </form>
 {% endblock %}

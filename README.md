@@ -1,21 +1,21 @@
 # Student & Department Management System
 
-A full-stack student administration project with two separate Django applications:
+A student administration system implemented as two independent Django projects:
 
-- **StudentManagementProject** — Django REST Framework API, models, validation, migrations, and MySQL database.
-- **StudentManagementClient** — Django page server with responsive HTML templates and CSS. Django views communicate with the backend API server-to-server; the browser client uses no JavaScript. It does not define student or department models and does not connect to MySQL.
+- [`StudentManagementProject/`](./StudentManagementProject/) is the Django REST Framework API. It owns the Department and Student models, migrations, and MySQL connection.
+- [`StudentManagementClient/`](./StudentManagementClient/) is the separate Django page server. It has HTML templates, external CSS, and browser Fetch API integration. It has no application models and uses Django's dummy database backend.
 
-The browser client gets all application data from the backend API. No database credentials are required by the client.
+All application data is loaded from and saved through the backend API. The client never connects to MySQL. The browser uses Fetch for GET, POST, PUT, PATCH, and DELETE requests.
 
 ## Requirements
 
-- Python 3.12 or later (Django 6)
-- MySQL 8.0.16 or later
-- Two terminal windows for running the backend and client
+- Python 3.12+
+- MySQL 8+
+- Two terminals to run the backend and client
 
-## 1. Configure MySQL
+## 1. Configure the backend database
 
-Create a database and an application account. Use a new private password in place of `CHOOSE_A_PRIVATE_PASSWORD`:
+Create a database and restricted local application account, replacing the placeholder with your own private password:
 
 ```sql
 CREATE DATABASE student_management_db
@@ -35,9 +35,9 @@ GRANT ALL PRIVILEGES ON student_management_db.*
 FLUSH PRIVILEGES;
 ```
 
-Do not commit passwords or share them publicly. If the database or account already exists, keep using the existing local configuration rather than recreating it.
+If you already have the database or account configured, keep using it. Never commit `.env` files or passwords.
 
-## 2. Install and configure the backend
+## 2. Install and run the backend
 
 From the repository root:
 
@@ -50,7 +50,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Edit `StudentManagementProject/.env` and set a unique `DJANGO_SECRET_KEY` and the MySQL credentials you created:
+Set private values in `StudentManagementProject/.env`:
 
 ```dotenv
 DJANGO_SECRET_KEY=replace-with-a-private-random-secret
@@ -60,11 +60,10 @@ DB_USER=student_management_app
 DB_PASSWORD=replace-with-your-private-password
 DB_HOST=127.0.0.1
 DB_PORT=3306
+CLIENT_ORIGIN=http://127.0.0.1:8001
 ```
 
-The backend loads this ignored local file automatically. Never commit `.env`.
-
-Apply migrations and start the API:
+Then migrate and run the API:
 
 ```bash
 python manage.py migrate
@@ -72,11 +71,11 @@ python manage.py check
 python manage.py runserver 127.0.0.1:8000
 ```
 
-The API is available at `http://127.0.0.1:8000/api/`.
+The API base URL is `http://127.0.0.1:8000/api/`. No sample-data seeding command runs during setup; add records through the client or API.
 
 ## 3. Install and run the client
 
-Open a second terminal at the repository root:
+In a second terminal from the repository root:
 
 ```bash
 cd StudentManagementClient
@@ -84,69 +83,68 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+cp .env.example .env
+```
+
+The default client configuration is:
+
+```dotenv
+DJANGO_SECRET_KEY=replace-with-a-private-random-secret
+DJANGO_DEBUG=True
+API_BASE_URL=http://127.0.0.1:8000/api
 ```
 
 Run the page server:
 
 ```bash
+python manage.py check
 python manage.py runserver 127.0.0.1:8001
 ```
 
-Open **http://127.0.0.1:8001/**. Use the sidebar to access the dashboard, department management, and student management. The Django client calls the API at `http://127.0.0.1:8000/api` from the server; set `API_BASE_URL` in the environment if the API runs elsewhere. The backend also allows the `CLIENT_ORIGIN` configured in its `.env` for API access from that local origin.
+Open [http://127.0.0.1:8001/](http://127.0.0.1:8001/). Set `API_BASE_URL` in the client's `.env` if the backend address changes. Set the backend `CLIENT_ORIGIN` to the exact client origin to allow browser CORS requests.
 
-## Features
+## Features and API
 
-- Department create, list, search, view, edit, and protected delete; department student counts and active/inactive states.
-- Student registration, list, search, view, edit, delete, department/status filters, and transfer to an active department.
-- Backend validation for required fields, unique values, email and phone formats, dates, age, status, percentage, and department eligibility.
-- API-powered dashboard totals and department-wise student counts.
-- Responsive client layouts, field-level API errors, empty states, and success/failure messages. All form submissions and searches use standard HTML requests; no browser JavaScript is used.
-- Postman collection at [`StudentManagementProject/postman_collection.json`](StudentManagementProject/postman_collection.json).
-- UI screenshots are included below and in [`screenshots/`](screenshots/).
-
-## Screenshots
-
-Captured from the running client with the current database records:
-
-| Screen | Screenshot |
-|---|---|
-| Dashboard | [screenshots/dashboard.png](screenshots/dashboard.png) |
-| Department list | [screenshots/departments.png](screenshots/departments.png) |
-| Student list | [screenshots/students.png](screenshots/students.png) |
-| Add department form | [screenshots/add-department.png](screenshots/add-department.png) |
-| Register student form | [screenshots/register-student.png](screenshots/register-student.png) |
-
-## Useful API routes
+- Department CRUD, name/code search, active/inactive filter, student counts, and protection from deleting departments with assigned students.
+- Student registration, profile, edit, partial update, delete, name/roll search, department/status filters, and transfer to an active department.
+- Backend field validation for required fields, unique names/codes/emails/roll numbers, email and ten-digit phone formats, date/age rules, percentages from 0 to 100, status choices, and active department eligibility.
+- Live dashboard totals and department-wise counts loaded from the API.
+- Responsive layouts, accessible labels and keyboard focus, loading/empty/error/success states, field-level API errors, and distinct Active/Inactive/Graduated badges.
 
 | Method | Route | Purpose |
 |---|---|---|
 | GET, POST | `/api/departments/` | List or create departments |
-| GET, PUT, PATCH, DELETE | `/api/departments/{id}/` | Retrieve, change, or delete a department |
-| GET | `/api/departments/?search=...&is_active=true` | Search/filter departments |
-| GET | `/api/departments/{id}/students/` | List students in a department |
+| GET, PUT, PATCH, DELETE | `/api/departments/{id}/` | Retrieve, update, partially update, or delete |
+| GET | `/api/departments/?search=...&is_active=true` | Search by name/code and filter active departments |
+| GET | `/api/departments/{id}/students/` | List students assigned to a department |
 | GET, POST | `/api/students/` | List or create students |
-| GET, PUT, PATCH, DELETE | `/api/students/{id}/` | Retrieve, change, or delete a student |
-| GET | `/api/students/?search=...&department={id}&status=Active` | Search/filter students |
+| GET, PUT, PATCH, DELETE | `/api/students/{id}/` | Retrieve, update, partially update, or delete |
+| GET | `/api/students/?search=...&department={id}&status=Active` | Search and filter students |
 | GET | `/api/dashboard/summary/` | Live dashboard counts |
 
-## Testing
+## Testing and evidence
 
-1. Keep MySQL and both Django servers running.
-2. Visit the client and exercise department and student workflows.
-3. Import the Postman collection into Postman to test API requests.
-4. Run `python manage.py check` from either project’s activated virtual environment. Run `python manage.py makemigrations --check --dry-run` from the backend to verify migration consistency.
+- Import [`postman/StudentManagement.postman_collection.json`](./postman/StudentManagement.postman_collection.json) into Postman and run requests in order. It covers successful CRUD, filters, duplicate and inactive-department failures, and protected deletion.
+- Run `python manage.py check` in each project; in the backend run `python manage.py makemigrations --check --dry-run` to verify model/migration consistency.
+- Browser-tested client workflows include dashboard and directory loading, field-level duplicate validation, department POST/PUT/DELETE, and student POST/PATCH/DELETE. The client origin's CORS header was verified against the live API.
+- High-resolution (3200 px wide, 2× scale) database-backed screenshots are in [`screenshots/`](./screenshots/):
 
-## Troubleshooting
+| Screen | Screenshot |
+|---|---|
+| Dashboard | [dashboard.png](./screenshots/dashboard.png) |
+| Department list | [departments.png](./screenshots/departments.png) |
+| Student list | [students.png](./screenshots/students.png) |
+| Add department | [add-department.png](./screenshots/add-department.png) |
+| Register student | [register-student.png](./screenshots/register-student.png) |
 
-- **MySQL access denied:** Check the backend `.env` user, password, host, port, and database name. Verify the account can connect to `student_management_db`.
-- **Client says API is unreachable:** Start the backend on port `8000`; set `API_BASE_URL` in the client process if the backend is listening elsewhere.
-- **Active department list is empty:** Create or activate a department before registering or transferring a student.
-- **Port already in use:** Stop the existing server or select another port and update the API URL if the backend address changes.
-
-## Repository layout
+## Submission layout
 
 ```text
-StudentManagementProject/   # API backend and MySQL-owned data
-StudentManagementClient/    # HTML client; no application database
-README.md                   # This setup and usage guide
+StudentManagementProject/     # Backend Django project, models, migrations, MySQL API
+StudentManagementClient/      # Independent client Django project, templates, CSS, Fetch JS
+postman/                      # API collection with positive and negative examples
+screenshots/                  # Dashboard and management-screen evidence
+README.md                     # Combined setup and submission guide
 ```
+
+Each Django project also has its own `README.md`, dependency file, settings, URLs, and `manage.py`.
