@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}
+{% block title %}Service unavailable{% endblock %}
+{% block section %}Unavailable{% endblock %}
+{% block content %}
+<section class="panel error-panel">
+  <span class="empty-icon">!</span>
+  <p class="eyebrow">REQUEST COULD NOT BE COMPLETED</p>
+  <h1>We couldn’t load this page</h1>
+  <p class="subheading">{{ error_message }}</p>
+  <a class="button button-primary" href="{% url 'dashboard' %}">Return to dashboard</a>
+</section>
+{% endblock %}

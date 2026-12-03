@@ -209,3 +209,15 @@ td{padding:15px 18px;font-size:12px}
   .form-panel,.detail-panel{padding:17px}
   .form-actions .button{flex:1}
 }
+.row-actions form,.detail-actions form,.confirm-panel form{display:inline-flex;margin:0}
+.notice{margin:14px 20px 0;padding:12px 14px;border:1px solid;border-radius:9px;font-size:12px}
+.notice-error{color:#a83c4c;background:#fff2f3;border-color:#f6d4d8}
+.form-panel>.notice{margin:0 0 20px}
+.error-panel{max-width:680px;margin:35px auto;padding:36px;text-align:center}
+.error-panel .empty-icon{margin-bottom:14px}
+.error-panel h1{font-family:Manrope,sans-serif;font-size:24px;margin:9px 0}
+.error-panel .subheading{margin:0 auto 20px;max-width:500px;line-height:1.6}
+.field-error{display:block}
+.confirm-panel{max-width:620px;margin:25px auto;padding:32px}
+.confirm-panel h2{font-family:Manrope,sans-serif;font-size:19px;margin:16px 0 7px}
+.confirm-panel p{color:#7b879a;font-size:13px;line-height:1.6}

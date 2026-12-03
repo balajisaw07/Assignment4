@@ -3,7 +3,7 @@
 A full-stack student administration project with two separate Django applications:
 
 - **StudentManagementProject** — Django REST Framework API, models, validation, migrations, and MySQL database.
-- **StudentManagementClient** — Django page server with responsive HTML templates, CSS, and JavaScript Fetch API integration. It does not define student or department models and does not connect to MySQL.
+- **StudentManagementClient** — Django page server with responsive HTML templates and CSS. Django views communicate with the backend API server-to-server; the browser client uses no JavaScript. It does not define student or department models and does not connect to MySQL.
 
 The browser client gets all application data from the backend API. No database credentials are required by the client.
 
@@ -60,7 +60,6 @@ DB_USER=student_management_app
 DB_PASSWORD=replace-with-your-private-password
 DB_HOST=127.0.0.1
 DB_PORT=3306
-CLIENT_ORIGIN=http://127.0.0.1:8001
 ```
 
 The backend loads this ignored local file automatically. Never commit `.env`.
@@ -93,15 +92,15 @@ Run the page server:
 python manage.py runserver 127.0.0.1:8001
 ```
 
-Open **http://127.0.0.1:8001/**. Use the sidebar to access the dashboard, department management, and student management. The client defaults to the API at `http://127.0.0.1:8000/api`; set `API_BASE_URL` in the environment if the API runs elsewhere.
+Open **http://127.0.0.1:8001/**. Use the sidebar to access the dashboard, department management, and student management. The Django client calls the API at `http://127.0.0.1:8000/api` from the server; set `API_BASE_URL` in the environment if the API runs elsewhere. No CORS configuration is needed for these server-to-server calls.
 
 ## Features
 
 - Department create, list, search, view, edit, and protected delete; department student counts and active/inactive states.
-- Student registration, list, search, view, edit, partial update, delete, department/status filters, and transfer to an active department.
+- Student registration, list, search, view, edit, delete, department/status filters, and transfer to an active department.
 - Backend validation for required fields, unique values, email and phone formats, dates, age, status, percentage, and department eligibility.
 - API-powered dashboard totals and department-wise student counts.
-- Responsive client layouts, field-level API errors, loading/empty states, and success/failure messages.
+- Responsive client layouts, field-level API errors, empty states, and success/failure messages. All form submissions and searches use standard HTML requests; no browser JavaScript is used.
 - Postman collection at [`StudentManagementProject/postman_collection.json`](StudentManagementProject/postman_collection.json).
 
 ## Useful API routes
@@ -127,9 +126,9 @@ Open **http://127.0.0.1:8001/**. Use the sidebar to access the dashboard, depart
 ## Troubleshooting
 
 - **MySQL access denied:** Check the backend `.env` user, password, host, port, and database name. Verify the account can connect to `student_management_db`.
-- **Client says API is unreachable:** Start the backend on port `8000`; confirm `CLIENT_ORIGIN` is `http://127.0.0.1:8001`.
+- **Client says API is unreachable:** Start the backend on port `8000`; set `API_BASE_URL` in the client process if the backend is listening elsewhere.
 - **Active department list is empty:** Create or activate a department before registering or transferring a student.
-- **Port already in use:** Stop the existing server or select another port and update the API URL/CORS origin to match.
+- **Port already in use:** Stop the existing server or select another port and update the API URL if the backend address changes.
 
 ## Repository layout
 

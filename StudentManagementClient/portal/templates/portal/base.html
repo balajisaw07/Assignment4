@@ -10,9 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'portal/css/app.css' %}">
-  <script defer src="{% static 'portal/js/app.js' %}"></script>
 </head>
-<body data-page="{{ page }}" data-api-base="{{ API_BASE_URL }}" data-record-id="{{ record_id|default:'' }}" data-record-type="{{ record_type|default:'' }}">
+<body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main navigation">
       <a class="brand" href="{% url 'dashboard' %}">
@@ -21,9 +20,9 @@
       </a>
       <div class="nav-caption">WORKSPACE</div>
       <nav class="main-nav">
-        <a href="{% url 'dashboard' %}" data-nav="dashboard"><span class="nav-icon">▦</span>Dashboard</a>
-        <a href="{% url 'departments' %}" data-nav="departments"><span class="nav-icon">▤</span>Departments</a>
-        <a href="{% url 'students' %}" data-nav="students"><span class="nav-icon">♙</span>Students</a>
+        <a href="{% url 'dashboard' %}"{% if page == "dashboard" %} class="active" aria-current="page"{% endif %}><span class="nav-icon">▦</span>Dashboard</a>
+        <a href="{% url 'departments' %}"{% if page == "departments" %} class="active" aria-current="page"{% endif %}><span class="nav-icon">▤</span>Departments</a>
+        <a href="{% url 'students' %}"{% if page == "students" %} class="active" aria-current="page"{% endif %}><span class="nav-icon">♙</span>Students</a>
       </nav>
       <div class="sidebar-bottom">
         <span class="online-dot"></span>
@@ -42,6 +41,5 @@
       <footer class="footer">CampusDesk <span>·</span> Student &amp; department administration</footer>
     </main>
   </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

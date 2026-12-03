@@ -2,6 +2,42 @@
 {% block title %}{% if record_type == "student" %}Student profile{% else %}Department details{% endif %}{% endblock %}
 {% block section %}{% if record_type == "student" %}Students{% else %}Departments{% endif %}{% endblock %}
 {% block content %}
-<div class="page-heading compact-heading"><div><p class="eyebrow">{% if record_type == "student" %}STUDENT PROFILE{% else %}DEPARTMENT PROFILE{% endif %}</p><h1 id="detail-title">Loading record…</h1><p class="subheading" id="detail-subtitle">Record information from the administration API.</p></div><a id="detail-back" class="button button-quiet" href="{% if record_type == 'student' %}{% url 'students' %}{% else %}{% url 'departments' %}{% endif %}">← Back to directory</a></div>
-<section class="panel detail-panel"><div id="detail-content" class="detail-grid"><div class="loading-line">Loading record…</div></div><div class="form-actions detail-actions"><a id="detail-edit" class="button button-primary" href="#">Edit record</a><button id="detail-delete" class="button button-danger" type="button">Delete</button></div></section>
+<div class="page-heading compact-heading">
+  <div>
+    <p class="eyebrow">{% if record_type == "student" %}STUDENT PROFILE{% else %}DEPARTMENT PROFILE{% endif %}</p>
+    <h1>{% if student %}{{ student.first_name }} {{ student.last_name }}{% else %}{{ department.department_name }}{% endif %}</h1>
+    <p class="subheading">{% if student %}{{ student.roll_number }} · {{ student.department_name }}{% else %}{{ department.department_code }} · Department details{% endif %}</p>
+  </div>
+  <a class="button button-quiet" href="{% if record_type == 'student' %}{% url 'students' %}{% else %}{% url 'departments' %}{% endif %}">← Back to directory</a>
+</div>
+<section class="panel detail-panel">
+  <div class="detail-grid">
+    {% if student %}
+    <div class="detail-item"><span>Roll number</span><strong>{{ student.roll_number }}</strong></div>
+    <div class="detail-item"><span>Email</span><strong>{{ student.email }}</strong></div>
+    <div class="detail-item"><span>Phone</span><strong>{{ student.phone_number }}</strong></div>
+    <div class="detail-item"><span>Date of birth</span><strong>{{ student.date_of_birth }}</strong></div>
+    <div class="detail-item"><span>Gender</span><strong>{{ student.gender }}</strong></div>
+    <div class="detail-item"><span>Department</span><strong>{{ student.department_name }}</strong></div>
+    <div class="detail-item"><span>Course</span><strong>{{ student.course_name }}</strong></div>
+    <div class="detail-item"><span>Admission date</span><strong>{{ student.admission_date }}</strong></div>
+    <div class="detail-item"><span>Percentage</span><strong>{{ student.percentage }}%</strong></div>
+    <div class="detail-item"><span>Status</span><strong><span class="status-badge status-{{ student.student_status|lower }}">{{ student.student_status }}</span></strong></div>
+    <div class="detail-item detail-item-wide"><span>Address</span><strong>{{ student.address }}</strong></div>
+    {% else %}
+    <div class="detail-item"><span>Department code</span><strong>{{ department.department_code }}</strong></div>
+    <div class="detail-item"><span>Head of department</span><strong>{{ department.hod_name }}</strong></div>
+    <div class="detail-item"><span>Email</span><strong>{{ department.email }}</strong></div>
+    <div class="detail-item"><span>Contact number</span><strong>{{ department.contact_number }}</strong></div>
+    <div class="detail-item"><span>Established</span><strong>{{ department.established_date }}</strong></div>
+    <div class="detail-item"><span>Enrolled students</span><strong>{{ department.student_count }}</strong></div>
+    <div class="detail-item"><span>Status</span><strong><span class="status-badge status-{% if department.is_active %}active{% else %}inactive{% endif %}">{% if department.is_active %}Active{% else %}Inactive{% endif %}</span></strong></div>
+    <div class="detail-item detail-item-wide"><span>Description</span><strong>{{ department.description|default:"—" }}</strong></div>
+    {% endif %}
+  </div>
+  <div class="form-actions detail-actions">
+    <a class="button button-primary" href="{% if student %}{% url 'student-edit' student.id %}{% else %}{% url 'department-edit' department.id %}{% endif %}">Edit record</a>
+    <a class="button button-danger" href="{% if student %}{% url 'student-delete' student.id %}{% else %}{% url 'department-delete' department.id %}{% endif %}">Delete</a>
+  </div>
+</section>
 {% endblock %}

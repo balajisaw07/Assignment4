@@ -7,13 +7,25 @@
   <a class="button button-primary" href="{% url 'student-new' %}"><span>＋</span> Register student</a>
 </div>
 <section class="panel table-panel">
-  <div class="toolbar student-toolbar">
-    <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="student-search" type="search" placeholder="Search name or roll number…" aria-label="Search students"></div>
-    <label class="sr-only" for="department-filter">Filter by department</label><select id="department-filter" class="filter-select"><option value="">All departments</option></select>
-    <label class="sr-only" for="status-filter">Filter by status</label><select id="status-filter" class="filter-select"><option value="">All statuses</option><option>Active</option><option>Inactive</option><option>Graduated</option></select>
-    <span id="student-total" class="result-count"></span>
-  </div>
-  <div class="table-scroll"><table class="student-table"><thead><tr><th>STUDENT</th><th>ROLL NO.</th><th>DEPARTMENT</th><th>COURSE</th><th>PHONE</th><th>RESULT</th><th>ADMITTED</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="student-rows"><tr><td colspan="9" class="loading-line">Loading students…</td></tr></tbody></table></div>
-  <div id="student-empty" class="empty-state" hidden><span class="empty-icon">♙</span><strong>No students found</strong><p>Adjust your filters or register a student.</p></div>
+  <form class="toolbar student-toolbar" method="get">
+    <div class="search-wrap"><span aria-hidden="true">⌕</span><input name="search" type="search" value="{{ search }}" placeholder="Search name or roll number…" aria-label="Search students"></div>
+    <label class="sr-only" for="department-filter">Filter by department</label><select id="department-filter" name="department" class="filter-select"><option value="">All departments</option>{% for department in departments %}<option value="{{ department.id }}"{% if department_filter == department.id|stringformat:"s" %} selected{% endif %}>{{ department.department_name }}</option>{% endfor %}</select>
+    <label class="sr-only" for="status-filter">Filter by status</label><select id="status-filter" name="status" class="filter-select"><option value="">All statuses</option><option value="Active"{% if status_filter == "Active" %} selected{% endif %}>Active</option><option value="Inactive"{% if status_filter == "Inactive" %} selected{% endif %}>Inactive</option><option value="Graduated"{% if status_filter == "Graduated" %} selected{% endif %}>Graduated</option></select>
+    <button class="button button-quiet" type="submit">Filter</button>
+    <span class="result-count">{{ students|length }} student{{ students|length|pluralize }}</span>
+  </form>
+  {% if error_message %}<div class="notice notice-error" role="alert">{{ error_message }}</div>{% endif %}
+  <div class="table-scroll"><table class="student-table"><thead><tr><th>STUDENT</th><th>ROLL NO.</th><th>DEPARTMENT</th><th>COURSE</th><th>PHONE</th><th>RESULT</th><th>ADMITTED</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+    {% for student in students %}
+    <tr>
+      <td><div class="student-name"><span class="student-avatar">{{ student.first_name|slice:":1" }}{{ student.last_name|slice:":1" }}</span><span><strong>{{ student.first_name }} {{ student.last_name }}</strong><small>{{ student.email }}</small></span></div></td>
+      <td>{{ student.roll_number }}</td><td>{{ student.department_name }}</td><td>{{ student.course_name }}</td><td>{{ student.phone_number }}</td><td>{{ student.percentage }}%</td><td>{{ student.admission_date }}</td>
+      <td><span class="status-badge status-{{ student.student_status|lower }}">{{ student.student_status }}</span></td>
+      <td><div class="row-actions"><a href="{% url 'student-detail' student.id %}">View</a><a href="{% url 'student-edit' student.id %}">Edit</a><a href="{% url 'student-delete' student.id %}">Delete</a></div></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="9"><div class="empty-state"><span class="empty-icon">♙</span><strong>No students found</strong><p>Adjust your filters or register a student.</p></div></td></tr>
+    {% endfor %}
+  </tbody></table></div>
 </section>
 {% endblock %}

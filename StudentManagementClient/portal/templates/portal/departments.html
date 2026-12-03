@@ -7,8 +7,31 @@
   <a class="button button-primary" href="{% url 'department-new' %}"><span>＋</span> Add department</a>
 </div>
 <section class="panel table-panel">
-  <div class="toolbar"><div class="search-wrap"><span aria-hidden="true">⌕</span><input id="department-search" type="search" placeholder="Search name or department code…" aria-label="Search departments"></div><span id="department-total" class="result-count"></span></div>
-  <div class="table-scroll"><table><thead><tr><th>DEPARTMENT</th><th>HEAD OF DEPARTMENT</th><th>CONTACT</th><th>STUDENTS</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="department-rows"><tr><td colspan="6" class="loading-line">Loading departments…</td></tr></tbody></table></div>
-  <div id="department-empty" class="empty-state" hidden><span class="empty-icon">▤</span><strong>No departments found</strong><p>Try a different search or add your first department.</p></div>
+  <form class="toolbar" method="get">
+    <div class="search-wrap"><span aria-hidden="true">⌕</span><input name="search" type="search" value="{{ search }}" placeholder="Search name or department code…" aria-label="Search departments"></div>
+    <label class="sr-only" for="department-status">Filter department status</label>
+    <select class="filter-select" id="department-status" name="is_active">
+      <option value="">All statuses</option>
+      <option value="true"{% if active_filter == "true" %} selected{% endif %}>Active</option>
+      <option value="false"{% if active_filter == "false" %} selected{% endif %}>Inactive</option>
+    </select>
+    <button class="button button-quiet" type="submit">Search</button>
+    <span class="result-count">{{ departments|length }} department{{ departments|length|pluralize }}</span>
+  </form>
+  {% if error_message %}<div class="notice notice-error" role="alert">{{ error_message }}</div>{% endif %}
+  <div class="table-scroll"><table><thead><tr><th>DEPARTMENT</th><th>HEAD OF DEPARTMENT</th><th>CONTACT</th><th>STUDENTS</th><th>STATUS</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+    {% for department in departments %}
+    <tr>
+      <td><div class="department-cell"><span class="dept-avatar">{{ department.department_code|slice:":2" }}</span><span><strong>{{ department.department_name }}</strong><small>{{ department.department_code }}</small></span></div></td>
+      <td>{{ department.hod_name }}</td>
+      <td>{{ department.email }}<br><small class="department-code">{{ department.contact_number }}</small></td>
+      <td>{{ department.student_count }}</td>
+      <td><span class="status-badge status-{% if department.is_active %}active{% else %}inactive{% endif %}">{% if department.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+      <td><div class="row-actions"><a href="{% url 'department-detail' department.id %}">View</a><a href="{% url 'department-edit' department.id %}">Edit</a><a href="{% url 'department-delete' department.id %}">Delete</a></div></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6"><div class="empty-state"><span class="empty-icon">▤</span><strong>No departments found</strong><p>Try a different search or add your first department.</p></div></td></tr>
+    {% endfor %}
+  </tbody></table></div>
 </section>
 {% endblock %}
